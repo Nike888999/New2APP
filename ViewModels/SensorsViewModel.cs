@@ -245,11 +245,7 @@ namespace NewAPP2.ViewModels
             SetingSklad = new RelayCommand(ExecuteSetSklad);
 
             LoadTerminalsFromDatabase();
-
-            if (Terminals.Count == 0)
-            {
                 InitializeTerminals();
-            }
             UpdateVisibleSensors();
             AutoCheckConnectionOnStartup();
         }
@@ -272,12 +268,15 @@ namespace NewAPP2.ViewModels
                 TerminalVM.SelectedTerminal = TerminalVM.Terminals.FirstOrDefault();
             }
         }
+
         private void InitializeTerminals ( )
         {
             string terminalIp = TerminalVM.IpAddress;
             string terminalPort = TerminalVM.Port;
             string terminalUnitId = TerminalVM.UnitId;
             string terminalName = TerminalVM.TerminalName;
+
+
 
             var terminal = new Terminal
             {
@@ -290,69 +289,25 @@ namespace NewAPP2.ViewModels
 
             for (int i = 1; i <= Cell; i++)
             {
-                var sensor = new Sensor
+                //for (int cellNumber = 1; cellNumber <= Cell; cellNumber++)
+                //{
+                terminal.Sensors.Add(new Sensor
                 {
                     Row = Row,
                     Shelf = Shelf,
                     Cell = i,
-                    Name = "Адрес",
+                    Name = $"Адрес",//вместо наименования датчика
                     Weight = 20 + i,
                     RegisterAddress = (ushort)(30 + (i - 1) * 2),
                     IsConnected = false,
                     IsFirstRead = true
-                };
-
-                AttachSensor(sensor);          // ← подписка на PropertyChanged
-                terminal.Sensors.Add(sensor);
+                });
+                // }
             }
 
             Terminals.Clear();
             Terminals.Add(terminal);
-
-            if (terminal.Id == 1 && terminal.Sensors.All(s => s.Id == 0))
-            {
-                _dataBaseService.SaveTerminal(terminal);
-            }
         }
-        //private void InitializeTerminals ( )
-        //{
-        //    string terminalIp = TerminalVM.IpAddress;
-        //    string terminalPort = TerminalVM.Port;
-        //    string terminalUnitId = TerminalVM.UnitId;
-        //    string terminalName = TerminalVM.TerminalName;
-
-
-
-        //    var terminal = new Terminal
-        //    {
-        //        Id = 1,
-        //        Name = terminalName,
-        //        IpAddress = terminalIp,
-        //        Port = int.Parse(terminalPort),
-        //        UnitId = byte.Parse(terminalUnitId)
-        //    };
-
-        //    for (int i = 1; i <= Cell; i++)
-        //    {
-        //        //for (int cellNumber = 1; cellNumber <= Cell; cellNumber++)
-        //        //{
-        //        terminal.Sensors.Add(new Sensor
-        //        {
-        //            Row = Row,
-        //            Shelf = Shelf,
-        //            Cell = i,
-        //            Name = $"Адрес",//вместо наименования датчика
-        //            Weight = 20 + i,
-        //            RegisterAddress = (ushort)(30 + (i - 1) * 2),
-        //            IsConnected = false,
-        //            IsFirstRead = true
-        //        });
-        //        // }
-        //    }
-
-        //    Terminals.Clear();
-        //    Terminals.Add(terminal);
-        //}
 
 
         private void UpdateVisibleSensors ( )
@@ -764,7 +719,7 @@ namespace NewAPP2.ViewModels
             }
             UpdateVisibleSensors();
         }
-
+        //хз что там
         private void AttachSensor ( Sensor sensor )
         {
             sensor.PropertyChanged -= OnSensorPropertyChanged; // снять, если была
