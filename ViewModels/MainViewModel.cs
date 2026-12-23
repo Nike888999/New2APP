@@ -549,7 +549,7 @@ namespace NewAPP
         {
             Window mainWindow = Application.Current.MainWindow;
 
-            var testWeightWindow = new TestWeightWindow(this, _modbusService, _dataBase);
+            var testWeightWindow = new TestWeightWindow(this, _modbusService, _dataBase, SensorsVM);
             testWeightWindow.Owner = mainWindow;
             testWeightWindow.Show();
         }

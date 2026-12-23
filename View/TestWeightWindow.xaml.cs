@@ -1,5 +1,6 @@
 ﻿using NewAPP.Services;
 using NewAPP2.Interface;
+using NewAPP2.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -29,9 +30,11 @@ namespace NewAPP.View
         private readonly IDataBaseService _db;
         DispatcherTimer _timer;
         private readonly IModbusTCPService _tcp;
+        private readonly SensorsViewModel _sensorsVM;
         private readonly MainViewModel _main;
+        List<string> ipAdress = new List<string>();
 
-        string ip = "10.10.2.180";
+        string ip = ""    ;
         int port = 502;
         int WeightUnit = 1;
 
@@ -73,11 +76,12 @@ namespace NewAPP.View
         }
         MainViewModel main;
 
-        public TestWeightWindow ( MainViewModel main, IModbusTCPService tcp, IDataBaseService db)
+        public TestWeightWindow ( MainViewModel main, IModbusTCPService tcp, IDataBaseService db, SensorsViewModel sensorsVM)
         {
             InitializeComponent();
             _db = db;
             _tcp = tcp;
+            _sensorsVM = sensorsVM;
 
             _timer = new DispatcherTimer();
             _timer.Interval = TimeSpan.FromSeconds(1);
@@ -85,6 +89,7 @@ namespace NewAPP.View
             ComboName.ItemsSource = _db.AllNum();
             DataContext = this;
             _main = main;
+            
         }
 
         private async void Timer_Tick(object sender, EventArgs e)
@@ -163,9 +168,16 @@ namespace NewAPP.View
 
         public void Start_Click( object sender, RoutedEventArgs e )
         {
+            ip = IpAdressBox.Text;
             _timer.Start();
-            
+            ipAdress.Add(IpAdressBox.Text);
+
         }
+        public void ButtonShowIp1(object sender, RoutedEventArgs e)
+        {
+            var terminal1 = _sensorsVM.Terminals[0];
+            MessageBox.Show($"Ип адресс вот {_sensorsVM.Terminals[0].IpAddress}");
+        }   
 
 
         public event PropertyChangedEventHandler PropertyChanged;

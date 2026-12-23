@@ -83,11 +83,28 @@ namespace NewAPP2.ViewModels
             set { _isNomenclatureVisible = value; OnPropertyChanged(); }
         }
 
+        public bool _isCellInfoVisible; //видимость настроек ячейки
+        public bool IsCellInfoVisible 
+        {
+            get => _isCellInfoVisible;
+            set
+            {
+                _isCellInfoVisible = value; OnPropertyChanged();
+            }
+        }
+
         private bool _isDataBaseButtonVisible; //свойство видимости кнопки номенклатуры
         public bool IsDataBaseButtonVisible
         {
             get => _isDataBaseButtonVisible;
             set { _isDataBaseButtonVisible = value; OnPropertyChanged(); }
+        }
+
+        public bool  _isVisibleLoadCellInfo; //видимость кнопки настройки каждой ячейки
+        public bool  IsVisibleLoadCellInfo
+        {
+            get => _isVisibleLoadCellInfo;
+            set { _isVisibleLoadCellInfo = value; OnPropertyChanged(); }
         }
 
         private bool _isAdmin;
@@ -127,6 +144,7 @@ namespace NewAPP2.ViewModels
         public ICommand AddUserCommand { get; }
         public ICommand ApplyHotkeysCommand { get; }
         public ICommand ShowBindCommand { get; }
+        public ICommand LoadCellInfoCommand { get; }
 
         public NavigationViewModel ( )
         {
@@ -136,6 +154,7 @@ namespace NewAPP2.ViewModels
             ShowNomenclatureCommand = new RelayCommand(ExecuteShowNomenclature);
             AddUserCommand = new RelayCommand(ExecuteAddUsers);
             ShowBindCommand = new RelayCommand(ExecuteShowHotkeys);
+            LoadCellInfoCommand = new RelayCommand(ExecuteLoadCellInfo);
             //IsAddButtonUsersVisible = true;
         }
 
@@ -151,10 +170,23 @@ namespace NewAPP2.ViewModels
             IsAddUsersVisible = false;
             IsHotkeysVisible = false;
             IsRightCellsVisible = true;
-
+            IsCellInfoVisible = false;
             // Включаем нужное
             IsSensorsVisible = true;
             IsTopControlsVisible = true;
+
+        }
+
+        private void ExecuteLoadCellInfo(object param )
+        {
+            IsCellInfoVisible = true;
+            IsSettingsVisible = false;
+            IsWelcomeVisible = false;
+            IsSensorsVisible = false;
+            IsTcpSettingsVisible = false;
+            IsNomenclatureVisible = false;
+            IsAddUsersVisible = false;
+            IsHotkeysVisible = false;
         }
 
         private void ExecuteShowSettings ( object param )
@@ -167,9 +199,9 @@ namespace NewAPP2.ViewModels
             IsNomenclatureVisible = false;
             IsAddUsersVisible = false;
             IsHotkeysVisible = false;
+            IsCellInfoVisible = false;
 
-            
-            
+
         }
 
         private void ExecuteShowNetwork ( object param )
@@ -180,7 +212,7 @@ namespace NewAPP2.ViewModels
             IsNomenclatureVisible = false;
             IsAddUsersVisible = false;
             IsHotkeysVisible = false;
-
+            IsCellInfoVisible = false;
             IsTcpSettingsVisible = true;
         }
 
@@ -192,8 +224,9 @@ namespace NewAPP2.ViewModels
             IsTcpSettingsVisible = false;
             IsAddUsersVisible = false;
             IsHotkeysVisible = false;
-
+            IsVisibleLoadCellInfo = false;
             IsNomenclatureVisible = true;
+            IsCellInfoVisible = false;
         }
 
         private void ExecuteAddUsers ( object param )
@@ -205,8 +238,8 @@ namespace NewAPP2.ViewModels
             IsTcpSettingsVisible = false;
             IsNomenclatureVisible = false;
             IsHotkeysVisible = false;
+            IsCellInfoVisible = false;
 
-            
         }
 
         private void ExecuteShowHotkeys ( object param )
@@ -219,8 +252,7 @@ namespace NewAPP2.ViewModels
             IsNomenclatureVisible = false;
             IsAddUsersVisible = false;
             IsHotkeysVisible = true;
-
-
+            IsCellInfoVisible = false;  
         }
         private void VisibleAdmin ( )
         {
@@ -232,6 +264,7 @@ namespace NewAPP2.ViewModels
             IsAddButtonUsersVisible = IsAdmin;
             IsVisibleSklad = IsAdmin;
             IsDataBaseButtonVisible = IsAdmin;
+            IsVisibleLoadCellInfo = IsAdmin;
         }
 
         public event PropertyChangedEventHandler PropertyChanged;

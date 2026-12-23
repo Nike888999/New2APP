@@ -46,7 +46,7 @@ namespace NewAPP2.Interface
          List<OperationHistory> GetOperationHistory ( int nomenclatureId );
 
          void SaveNomenclature ( int nomenclatureId, string operationType, int quantity, string userName );
-        
 
+        void UpdateSensorNomenclature(int sensorId, string nomenclatureName); //метод для сохранения номенклатуры в ячейках
     }
 }

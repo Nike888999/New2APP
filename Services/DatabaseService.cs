@@ -836,5 +836,20 @@ namespace NewAPP.Services
                 resultInsert.ExecuteNonQuery();
             }
         }
+
+        public void UpdateSensorNomenclature ( int sensorId, string nomenclatureName )
+        {
+            using (var connection = new SqliteConnection(_connection))
+            {
+                connection.Open();
+                var command = connection.CreateCommand();
+                command.CommandText =
+                    "UPDATE Sensors SET SelectedNomenclature = @name WHERE Id = @id";
+                command.Parameters.AddWithValue("@name",
+                    (object)nomenclatureName ?? DBNull.Value);
+                command.Parameters.AddWithValue("@id", sensorId);
+                command.ExecuteNonQuery();
+            }
+        }
     }
 }

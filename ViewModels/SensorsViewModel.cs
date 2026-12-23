@@ -244,12 +244,31 @@ namespace NewAPP2.ViewModels
             //DeleteNomCommand = new RelayCommand(ExecuteStartStop);
             SetingSklad = new RelayCommand(ExecuteSetSklad);
 
+            LoadTerminalsFromDatabase();
+
             InitializeTerminals();
             UpdateVisibleSensors();
             AutoCheckConnectionOnStartup();
         }
 
         //методы
+
+        private void LoadTerminalsFromDatabase ( )
+        {
+            var terminals = _dataBaseService.GetTerminals();
+            if (terminals != null && terminals.Count > 0)
+            {
+                Terminals.Clear();
+                foreach (var terminal in terminals)
+                {
+                    Terminals.Add(terminal);
+                }
+
+                // Синхронизируем с TerminalVM
+                TerminalVM.Terminals = new ObservableCollection<Terminal>(terminals);
+                TerminalVM.SelectedTerminal = TerminalVM.Terminals.FirstOrDefault();
+            }
+        }
 
         private void InitializeTerminals ( )
         {
@@ -337,23 +356,73 @@ namespace NewAPP2.ViewModels
 
         private async void ExecuteTestConnection ( object param )
         {
-            if (Terminals.Count == 0) return;
+            // Проверяем, есть ли терминалы
+            if (TerminalVM.Terminals == null || TerminalVM.Terminals.Count == 0)
+            {
+                StatusText = "❌ Нет сохраненных терминалов. Добавьте терминал в разделе 'Сеть'";
+                MessageBox.Show("Нет сохраненных терминалов. Добавьте терминал в разделе 'Сеть'",
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
 
-            var terminal = Terminals[0];
-            StatusText = "Тестирование подключения...";
+            // Берем выбранный терминал или первый
+            var terminal = TerminalVM.SelectedTerminal ?? TerminalVM.Terminals.FirstOrDefault();
+
+            if (terminal == null)
+            {
+                StatusText = "❌ Терминал не выбран";
+                return;
+            }
+
+            // Проверяем, что данные корректные
+            if (string.IsNullOrWhiteSpace(terminal.IpAddress))
+            {
+                StatusText = $"❌ IP адрес терминала '{terminal.Name}' не задан";
+                MessageBox.Show($"IP адрес терминала '{terminal.Name}' не задан. Отредактируйте терминал.",
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (terminal.Port <= 0 || terminal.Port > 65535)
+            {
+                StatusText = $"❌ Некорректный порт: {terminal.Port}";
+                MessageBox.Show($"Некорректный порт: {terminal.Port}. Должен быть от 1 до 65535.",
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            StatusText = $"Тестирование подключения к {terminal.Name} ({terminal.IpAddress}:{terminal.Port})...";
 
             try
             {
                 bool connected = await _modbusTCPService.TestConnectionAsync(terminal.IpAddress, terminal.Port);
+
+                // Обновляем статус терминала
+                terminal.IsConnected = connected;
+                terminal.StatusText = connected ? "Online" : "Offline";
+                terminal.StatusColor = connected ? "Green" : "Red";
+
+                // Обновляем статистику
+                TerminalVM.OnPropertyChanged(nameof(TerminalVM.ActivaTerminal));
+                TerminalVM.OnPropertyChanged(nameof(TerminalVM.TotalTerminal));
+
                 StatusText = connected
-                    ? $"✅ Подключено к {terminal.IpAddress}:{terminal.Port}"
-                    : $"❌ Не удалось подключиться к {terminal.IpAddress}:{terminal.Port}";
-                OnPropertyChanged(nameof(TerminalVM.ActivaTerminal));   // ← Обновление активных
-                OnPropertyChanged(nameof(TerminalVM.TotalTerminal));    // ← Обновление общего
+                    ? $"✅ Подключено к {terminal.Name} ({terminal.IpAddress}:{terminal.Port})"
+                    : $"❌ Не удалось подключиться к {terminal.Name} ({terminal.IpAddress}:{terminal.Port})";
+
+                // Показываем сообщение пользователю
+                MessageBox.Show(StatusText, connected ? "Успех" : "Ошибка",
+                    MessageBoxButton.OK, connected ? MessageBoxImage.Information : MessageBoxImage.Error);
             }
             catch (Exception ex)
             {
+                terminal.IsConnected = false;
+                terminal.StatusText = "Error";
+                terminal.StatusColor = "Red";
+
                 StatusText = $"❌ Ошибка: {ex.Message}";
+                MessageBox.Show($"Ошибка подключения: {ex.Message}", "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
         //под вопросом настройки склада

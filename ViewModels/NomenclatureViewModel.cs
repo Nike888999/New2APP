@@ -215,6 +215,18 @@ namespace NewAPP2.ViewModels
                 OnPropertyChanged();
             }
         }
+        //новый пункт удаления строки
+        private NomenclatureUnit _selectedItem;
+        public NomenclatureUnit SelectedItem
+        {
+            get => _selectedItem;
+            set
+            {
+                _selectedItem = value;
+                OnPropertyChanged();
+                (DeleteCommand as RelayCommand)?.RaiseCanExecuteChanged();
+            }
+        }
 
         //видимость колонок
         private Visibility _showId;//показывать Id
@@ -410,9 +422,34 @@ namespace NewAPP2.ViewModels
         //метод удаления 
         private async void ExecuteDeleteCommand ( object param )
         {
-            var deleteNomenclatute = new DeleteNomenclatureWindow();
-            deleteNomenclatute.deleteAction += deleteAction;
-            deleteNomenclatute.Show();
+
+            if (SelectedItem == null) return;
+
+            // подтверждение (по желанию)
+            var result = MessageBox.Show(
+                $"Удалить «{SelectedItem.Name}»?",
+                "Подтверждение",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (result != MessageBoxResult.Yes) return;
+
+            var name = SelectedItem.Name;
+
+            if (_dataBase.DeleteNomenclature(name))
+            {
+                NomenclatureItems.Remove(SelectedItem);
+                SelectedItem = null;
+            }
+            else
+            {
+                MessageBox.Show($"Не удалось удалить «{name}»", "Ошибка",
+                                MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            //var deleteNomenclatute = new DeleteNomenclatureWindow();
+            //deleteNomenclatute.deleteAction += deleteAction;
+            //deleteNomenclatute.Show();
+
             //if (deleteNomenclatute.ShowDialog() == true)
             //{
             //    DeleteName = deleteNomenclatute.Name;
