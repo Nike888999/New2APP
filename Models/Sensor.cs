@@ -118,8 +118,20 @@ namespace NewAPP
         public string SelectedNomenclature
         {
             get => _selectedNomenclature;
-            set { _selectedNomenclature = value; 
-                OnPropertyChanged(); UpdateUnitFromNomenclature();
+            set
+            {
+                _selectedNomenclature = value;
+                OnPropertyChanged();
+                UpdateUnitFromNomenclature();
+
+                // если это не выбор из списка (SelectedUnitObj уже выставил всё сам)
+                if (!_isUpdateSurch)
+                {
+                    _isUpdateSurch = true;
+                    SearchText = value;
+                    FilterUnit = new ObservableCollection<NomenclatureUnit>();
+                    _isUpdateSurch = false;
+                }
             }
         }
 

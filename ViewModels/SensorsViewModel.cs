@@ -246,7 +246,10 @@ namespace NewAPP2.ViewModels
 
             LoadTerminalsFromDatabase();
 
-            InitializeTerminals();
+            if (Terminals.Count == 0)
+            {
+                InitializeTerminals();
+            }
             UpdateVisibleSensors();
             AutoCheckConnectionOnStartup();
         }
@@ -269,15 +272,12 @@ namespace NewAPP2.ViewModels
                 TerminalVM.SelectedTerminal = TerminalVM.Terminals.FirstOrDefault();
             }
         }
-
         private void InitializeTerminals ( )
         {
             string terminalIp = TerminalVM.IpAddress;
             string terminalPort = TerminalVM.Port;
             string terminalUnitId = TerminalVM.UnitId;
             string terminalName = TerminalVM.TerminalName;
-
-
 
             var terminal = new Terminal
             {
@@ -290,25 +290,69 @@ namespace NewAPP2.ViewModels
 
             for (int i = 1; i <= Cell; i++)
             {
-                //for (int cellNumber = 1; cellNumber <= Cell; cellNumber++)
-                //{
-                terminal.Sensors.Add(new Sensor
+                var sensor = new Sensor
                 {
                     Row = Row,
                     Shelf = Shelf,
                     Cell = i,
-                    Name = $"Адрес",//вместо наименования датчика
+                    Name = "Адрес",
                     Weight = 20 + i,
                     RegisterAddress = (ushort)(30 + (i - 1) * 2),
                     IsConnected = false,
                     IsFirstRead = true
-                });
-                // }
+                };
+
+                AttachSensor(sensor);          // ← подписка на PropertyChanged
+                terminal.Sensors.Add(sensor);
             }
 
             Terminals.Clear();
             Terminals.Add(terminal);
+
+            if (terminal.Id == 1 && terminal.Sensors.All(s => s.Id == 0))
+            {
+                _dataBaseService.SaveTerminal(terminal);
+            }
         }
+        //private void InitializeTerminals ( )
+        //{
+        //    string terminalIp = TerminalVM.IpAddress;
+        //    string terminalPort = TerminalVM.Port;
+        //    string terminalUnitId = TerminalVM.UnitId;
+        //    string terminalName = TerminalVM.TerminalName;
+
+
+
+        //    var terminal = new Terminal
+        //    {
+        //        Id = 1,
+        //        Name = terminalName,
+        //        IpAddress = terminalIp,
+        //        Port = int.Parse(terminalPort),
+        //        UnitId = byte.Parse(terminalUnitId)
+        //    };
+
+        //    for (int i = 1; i <= Cell; i++)
+        //    {
+        //        //for (int cellNumber = 1; cellNumber <= Cell; cellNumber++)
+        //        //{
+        //        terminal.Sensors.Add(new Sensor
+        //        {
+        //            Row = Row,
+        //            Shelf = Shelf,
+        //            Cell = i,
+        //            Name = $"Адрес",//вместо наименования датчика
+        //            Weight = 20 + i,
+        //            RegisterAddress = (ushort)(30 + (i - 1) * 2),
+        //            IsConnected = false,
+        //            IsFirstRead = true
+        //        });
+        //        // }
+        //    }
+
+        //    Terminals.Clear();
+        //    Terminals.Add(terminal);
+        //}
 
 
         private void UpdateVisibleSensors ( )
@@ -322,7 +366,12 @@ namespace NewAPP2.ViewModels
 
             VisibleSensors.Clear();
             foreach (var sensor in allSensors)
+            {
+                AttachSensor(sensor);
                 VisibleSensors.Add(sensor);
+
+            }
+                
 
             //SensorsCountText = $"{VisibleSensors.Count}/60";
         }
@@ -714,6 +763,23 @@ namespace NewAPP2.ViewModels
                 Terminals.Add(terminal);
             }
             UpdateVisibleSensors();
+        }
+
+        private void AttachSensor ( Sensor sensor )
+        {
+            sensor.PropertyChanged -= OnSensorPropertyChanged; // снять, если была
+            sensor.PropertyChanged += OnSensorPropertyChanged;
+        }
+
+        private void OnSensorPropertyChanged ( object sender, PropertyChangedEventArgs e )
+        {
+            if (e.PropertyName != nameof(Sensor.SelectedNomenclature)) return;
+
+            var sensor = (Sensor)sender;
+            if (sensor.Id > 0) // только уже сохранённые в БД
+            {
+                _dataBaseService.UpdateSensorNomenclature(sensor.Id, sensor.SelectedNomenclature);
+            }
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
